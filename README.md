@@ -1,6 +1,6 @@
 
 
-\# 🎙️ Meeting Intelligence
+Meeting Intelligence !!!
 
 
 
@@ -12,7 +12,7 @@ The project integrates automatic speech recognition, speaker diarization and nat
 
 
 
-\## Features
+--Features
 
 
 
@@ -38,7 +38,7 @@ The project integrates automatic speech recognition, speaker diarization and nat
 
 
 
-\## System Architecture
+--System Architecture
 
 
 
@@ -80,7 +80,7 @@ flowchart TD
 
 
 
-\## Technology Stack
+--Technology Stack
 
 
 
@@ -116,11 +116,11 @@ flowchart TD
 
 
 
-\## Datasets
+--Datasets
 
 
 
-\### 1. AMI Meeting Corpus
+1. AMI Meeting Corpus
 
 
 
@@ -162,7 +162,7 @@ Dataset: https://groups.inf.ed.ac.uk/ami/corpus/
 
 
 
-\### 2. SAMSum Dataset
+2. SAMSum Dataset
 
 
 
@@ -192,7 +192,7 @@ SAMSum contains chat-style dialogues rather than formal meeting transcripts. It 
 
 
 
-\### 3. YouTube Recordings
+3. YouTube Recordings
 
 
 
@@ -204,11 +204,11 @@ These recordings were used for application testing, not T5 training.
 
 
 
-\## Methodology
+--Methodology
 
 
 
-\### Stage 1: Audio Acquisition
+Stage 1: Audio Acquisition
 
 
 
@@ -220,7 +220,7 @@ yt-dlp downloads accessible YouTube audio, while FFmpeg converts it into WAV for
 
 
 
-\### Stage 2: Automatic Speech Recognition
+Stage 2: Automatic Speech Recognition
 
 
 
@@ -242,7 +242,7 @@ The transcription includes:
 
 
 
-\### Stage 3: Speaker Diarization
+Stage 3: Speaker Diarization
 
 
 
@@ -278,7 +278,7 @@ Speaker labels represent estimated speaker clusters rather than verified persona
 
 
 
-\### Stage 4: Speaker and Transcript Integration
+Stage 4: Speaker and Transcript Integration
 
 
 
@@ -308,7 +308,7 @@ Mari, this is our neighbor Sharon and her son Joey.
 
 
 
-\### Stage 5: T5 Fine-Tuning
+Stage 5: T5 Fine-Tuning
 
 
 
@@ -324,7 +324,7 @@ The fine-tuned model is saved locally and reused during application inference.
 
 
 
-\### Stage 6: Long-Transcript Summarization
+Stage 6: Long-Transcript Summarization
 
 
 
@@ -352,7 +352,7 @@ The current final aggregation stage can still truncate intermediate summaries wh
 
 
 
-\### Stage 7: Streamlit Application
+Stage 7: Streamlit Application
 
 
 
@@ -377,30 +377,30 @@ Users can:
 \- Download the speaker transcript as JSON
 
 
-## Application Screenshots
+--Application Screenshots
 
-### Main Dashboard
+Main Dashboard
 
 ![Main Dashboard](screenshots/dashboard.jpeg)
 
-### YouTube Input
+YouTube Input
 
 ![YouTube Input](screenshots/youtube_input.jpeg)
 
-### AI-Generated Meeting Summary
+AI-Generated Meeting Summary
 
 ![Meeting Summary](screenshots/meeting_summary.jpeg)
 
-### Timestamped Speaker Transcript
+Timestamped Speaker Transcript
 
 ![Speaker Transcript](screenshots/speaker_transcript.jpeg)
 
 
-\## Model Evaluation
+--Model Evaluation
 
 
 
-\### SAMSum Test Results
+SAMSum Test Results
 
 
 
@@ -426,7 +426,7 @@ Fine-tuning improved all reported summarization metrics on SAMSum.
 
 
 
-\### Validation Results
+Validation Results
 
 
 
@@ -444,7 +444,7 @@ Fine-tuning improved all reported summarization metrics on SAMSum.
 
 
 
-\### AMI Meeting Evaluation
+AMI Meeting Evaluation
 
 
 
@@ -476,7 +476,7 @@ ROUGE measures lexical overlap and does not independently establish factual accu
 
 
 
-\## Project Structure
+--Project Structure
 
 
 
@@ -562,11 +562,11 @@ Large datasets, model weights, downloaded recordings and generated outputs are e
 
 
 
-\## Installation
+--Installation
 
 
 
-\### Clone the Repository
+Clone the Repository
 
 
 
@@ -580,7 +580,7 @@ cd Meeting-Intelligence
 
 
 
-\### Create a Virtual Environment
+Create a Virtual Environment
 
 
 
@@ -594,7 +594,7 @@ python -m venv .venv
 
 
 
-\### Install Dependencies
+Install Dependencies
 
 
 
@@ -606,7 +606,7 @@ pip install -r requirements.txt
 
 
 
-\### Additional Setup
+Additional Setup
 
 
 
@@ -630,7 +630,7 @@ The current development version uses absolute Windows paths under D:\\Meeting-In
 
 
 
-\### Run the Application
+Run the Application
 
 
 
@@ -650,7 +650,7 @@ http://localhost:8501
 
 
 
-\## Hardware Configuration
+--Hardware Configuration
 
 
 
@@ -676,7 +676,7 @@ No dedicated NVIDIA GPU was required for local application inference.
 
 
 
-\## Current Limitations
+--Current Limitations
 
 
 
@@ -706,7 +706,7 @@ Generated summaries should be reviewed against the original transcript before be
 
 
 
-\## Future Enhancements
+--Future Enhancements
 
 
 
@@ -738,7 +738,7 @@ Generated summaries should be reviewed against the original transcript before be
 
 
 
-\## Acknowledgements
+--Acknowledgements
 
 
 
@@ -762,7 +762,7 @@ Generated summaries should be reviewed against the original transcript before be
 
 
 
-\## Author
+--Author
 
 
 
@@ -774,7 +774,7 @@ GitHub: https://github.com/shayl0re
 
 
 
-\## Project Status
+--Project Status
 
 
 
