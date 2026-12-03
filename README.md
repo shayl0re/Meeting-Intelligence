@@ -1,788 +1,233 @@
+Meeting Intelligence
+====================
 
+A local Python application for transcribing recordings, separating speakers and summarizing conversations. I built this project to explore how speech recognition and dialogue summarization can be combined into a single meeting analysis pipeline.
 
-Meeting Intelligence !!!
+The application uses Whisper, pyannote and a T5 model fine-tuned on SAMSum. It runs through Streamlit and supports recording uploads and accessible YouTube URLs.
 
+Features
+--------
 
+- Audio and video upload interface and YouTube audio extraction
+- English transcription with segment timestamps
+- Anonymous speaker labels and timestamp-based speaker alignment
+- Conversation summarization using fine-tuned T5
+- Chunk-based processing of long transcripts
+- JSON export of speaker-labelled transcripts
+- Local CPU inference
 
-An AI-powered meeting analysis system that converts audio, video recordings and YouTube conversations into timestamped transcripts, speaker-labelled conversations and automatically generated summaries.
-
-
-
-The project integrates automatic speech recognition, speaker diarization and natural language processing into a unified Streamlit application that runs locally on CPU.
-
-
-
---Features
-
-
-
-\- Audio and video file uploads
-
-\- YouTube audio extraction using yt-dlp and FFmpeg
-
-\- Automatic speech recognition using OpenAI Whisper
-
-\- Speaker diarization using pyannote.audio
-
-\- Timestamp-based speaker and transcript integration
-
-\- Fine-tuned T5 dialogue summarization
-
-\- Token-based chunking for long transcripts
-
-\- Interactive Streamlit interface
-
-\- Downloadable speaker transcripts in JSON format
-
-\- Local CPU-based inference
-
-
-
---System Architecture
-
-
+System architecture
+-------------------
 
 ```mermaid
-
 flowchart TD
-
-&#x20;   A\[Audio / Video Upload] --> C\[Audio Input]
-
-&#x20;   B\[YouTube URL] --> D\[yt-dlp and FFmpeg]
-
-&#x20;   D --> C
-
-&#x20;   C --> E\[Whisper Speech Recognition]
-
-&#x20;   C --> F\[pyannote Speaker Diarization]
-
-&#x20;   E --> G\[Timestamp-Based Speaker Integration]
-
-&#x20;   F --> G
-
-&#x20;   G --> H\[Speaker-Labelled Transcript]
-
-&#x20;   H --> I\[Token-Based Chunking]
-
-&#x20;   I --> J\[Fine-Tuned T5]
-
-&#x20;   J --> K\[Intermediate Summaries]
-
-&#x20;   K --> L\[Final Summary]
-
-&#x20;   H --> M\[Streamlit Dashboard]
-
-&#x20;   L --> M
-
-&#x20;   M --> N\[Downloadable JSON Transcript]
-
+    A[Recording upload] --> C[Audio input]
+    B[YouTube URL] --> D[yt-dlp and FFmpeg]
+    D --> C
+    C --> E[Whisper]
+    C --> F[pyannote]
+    E --> G[Timestamp alignment]
+    F --> G
+    G --> H[Speaker-labelled transcript]
+    H --> I[Token chunks]
+    I --> J[Fine-tuned T5]
+    J --> K[Final summary]
+    H --> L[Streamlit]
+    K --> L
+    L --> M[JSON transcript export]
 ```
 
+Technology stack
+----------------
 
-
---Technology Stack
-
-
-
-| Technology | Purpose |
-
+| Technology | Use |
 |---|---|
-
-| Python | Core programming language |
-
-| PyTorch | Deep learning framework |
-
-| OpenAI Whisper Small | Automatic speech recognition |
-
+| Python, PyTorch | Development and model inference |
+| Whisper Small | Speech recognition |
 | pyannote.audio | Speaker diarization |
-
-| T5 | Abstractive text summarization |
-
-| Hugging Face Transformers | Model training and inference |
-
-| Hugging Face Datasets | Dataset processing |
-
-| Pandas | Data preprocessing |
-
-| NumPy | Numerical operations |
-
-| FFmpeg | Audio extraction and conversion |
-
-| yt-dlp | YouTube audio downloading |
-
-| Streamlit | Interactive web application |
-
+| T5, Hugging Face Transformers | Text summarization and fine-tuning |
+| Hugging Face Datasets, Pandas, NumPy | Dataset preparation |
+| FFmpeg, yt-dlp | Audio extraction |
+| Streamlit | Application interface |
 | ROUGE | Summarization evaluation |
 
+Datasets
+--------
 
+**AMI Meeting Corpus**
 
---Datasets
-
-
-
-1. AMI Meeting Corpus
-
-
-
-The AMI Meeting Corpus contains recorded multi-speaker meetings with associated transcripts, speaker annotations and human-written summaries.
-
-
-
-It was used for:
-
-
-
-\- Meeting audio transcription
-
-\- Speaker diarization experiments
-
-\- Transcript processing
-
-\- Long-transcript summarization
-
-\- Meeting-domain evaluation
-
-
-
-Four meeting recordings were selected:
-
-
-
-\- ES2004a
-
-\- ES2004b
-
-\- ES2004c
-
-\- ES2004d
-
-
+Four meetings (ES2004a, ES2004b, ES2004c and ES2004d) were used for transcription, diarization experiments and meeting summarization evaluation. The corpus includes recorded meetings, speaker annotations, transcripts and reference summaries.
 
 Dataset: https://groups.inf.ed.ac.uk/ami/corpus/
 
+**SAMSum**
 
-
-2. SAMSum Dataset
-
-
-
-SAMSum is a dialogue summarization dataset containing conversational text paired with human-written summaries.
-
-
-
-It was used to fine-tune the T5 summarization model.
-
-
+SAMSum was used to fine-tune T5 for dialogue summarization. It contains chat conversations and human-written summaries rather than formal meeting transcripts.
 
 | Split | Samples |
-
 |---|---:|
-
 | Training | 14,731 |
-
 | Validation | 818 |
-
-| Testing | 819 |
-
+| Test | 819 |
 | Total | 16,368 |
 
-
-
-SAMSum contains chat-style dialogues rather than formal meeting transcripts. It was therefore used as auxiliary training data for conversational summarization.
-
-
-
-3. YouTube Recordings
-
-
-
-Publicly accessible YouTube conversations were used to test the integrated application on external audio inputs.
-
-
-
-These recordings were used for application testing, not T5 training.
-
-
-
---Methodology
-
-
-
-Stage 1: Audio Acquisition
-
-
-
-The system accepts uploaded audio/video recordings or YouTube URLs.
-
-
-
-yt-dlp downloads accessible YouTube audio, while FFmpeg converts it into WAV format.
-
-
-
-Stage 2: Automatic Speech Recognition
-
-
-
-OpenAI Whisper Small converts audio into English text.
-
-
-
-The transcription includes:
-
-
-
-\- Recognized text
-
-\- Segment start timestamps
-
-\- Segment end timestamps
-
-\- Language information
-
-
-
-Stage 3: Speaker Diarization
-
-
-
-The pretrained pyannote speaker-diarization-3.1 pipeline estimates who spoke and when.
-
-
-
-Each detected speaker turn contains:
-
-
-
-\- Start time
-
-\- End time
-
-\- Anonymous speaker label
-
-
-
-Example labels:
-
-
-
-\- SPEAKER\_00
-
-\- SPEAKER\_01
-
-\- SPEAKER\_02
-
-
-
-Speaker labels represent estimated speaker clusters rather than verified personal identities.
-
-
-
-Stage 4: Speaker and Transcript Integration
-
-
-
-Whisper transcription segments are aligned with pyannote speaker turns using temporal overlap.
-
-
-
-For each transcription segment, the speaker with the largest cumulative overlapping duration is assigned.
-
-
-
-Segments without a matching speaker turn are labelled UNKNOWN.
-
-
-
-Example:
-
-
+Publicly accessible YouTube conversations were also used to test the application, but were not part of model training.
+
+Implementation
+--------------
+
+1. **Audio acquisition:** The application accepts a recording or downloads audio from a YouTube URL using yt-dlp and FFmpeg.
+2. **Transcription:** Whisper Small produces English text with start and end timestamps for each segment.
+3. **Diarization:** The pretrained pyannote speaker-diarization-3.1 pipeline detects speaker turns and assigns anonymous speaker labels.
+4. **Alignment:** Each transcription segment is assigned to the speaker with the largest cumulative temporal overlap. Unmatched segments are labelled `UNKNOWN`.
+5. **Summarization:** T5 is fine-tuned on SAMSum. During inference, transcripts are divided into chunks of approximately 400 tokens to accommodate the 512-token input limit. Individual chunk summaries are combined and summarized again when needed.
+6. **Output:** Streamlit displays the generated summary and speaker-labelled transcript, with an option to download the transcript as JSON.
+
+Example transcript format:
 
 ```text
-
-\[40.00 - 44.00] SPEAKER\_00:
-
+[40.00 - 44.00] SPEAKER_00:
 Mari, this is our neighbor Sharon and her son Joey.
-
 ```
 
+Speaker labels are estimated clusters, not verified identities.
 
+Application screenshots
+-----------------------
 
-Stage 5: T5 Fine-Tuning
+**Main dashboard**
 
+![Main dashboard](screenshots/dashboard.jpeg)
 
+**YouTube input**
 
-A pretrained T5 sequence-to-sequence model was fine-tuned on the SAMSum dialogue summarization dataset.
+![YouTube input](screenshots/youtube_input.jpeg)
 
+**Meeting summary**
 
+![Meeting summary](screenshots/meeting_summary.jpeg)
 
-The model learns to generate shorter natural-language summaries from conversational inputs.
+**Speaker-labelled transcript**
 
+![Speaker transcript](screenshots/speaker_transcript.jpeg)
 
+Model evaluation
+----------------
 
-The fine-tuned model is saved locally and reused during application inference.
+**SAMSum test set**
 
-
-
-Stage 6: Long-Transcript Summarization
-
-
-
-To address the 512-token input limit:
-
-
-
-1\. The transcript is tokenized.
-
-2\. Tokens are divided into chunks of approximately 400 tokens.
-
-3\. Each chunk is summarized independently.
-
-4\. Intermediate summaries are combined.
-
-5\. T5 generates a final summary.
-
-
-
-This approach allows long transcripts to be processed in multiple stages.
-
-
-
-The current final aggregation stage can still truncate intermediate summaries when their combined length exceeds the model input limit.
-
-
-
-Stage 7: Streamlit Application
-
-
-
-The complete pipeline is integrated into an interactive Streamlit interface.
-
-
-
-Users can:
-
-
-
-\- Upload a recording
-
-\- Enter a YouTube URL
-
-\- Process the selected recording
-
-\- View an AI-generated summary
-
-\- Read timestamped speaker-labelled transcripts
-
-\- Download the speaker transcript as JSON
-
-
---Application Screenshots
-
-Main Dashboard
-
-![Main Dashboard](screenshots/dashboard.jpeg)
-
-YouTube Input
-
-![YouTube Input](screenshots/youtube_input.jpeg)
-
-AI-Generated Meeting Summary
-
-![Meeting Summary](screenshots/meeting_summary.jpeg)
-
-Timestamped Speaker Transcript
-
-![Speaker Transcript](screenshots/speaker_transcript.jpeg)
-
-
---Model Evaluation
-
-
-
-SAMSum Test Results
-
-
-
-The pretrained T5 model was compared against the fine-tuned model using the SAMSum test dataset.
-
-
-
-| Metric | Pretrained T5 | Fine-Tuned T5 |
-
+| Metric | Pretrained T5 | Fine-tuned T5 |
 |---|---:|---:|
-
-| Test Loss | 2.8191 | 1.8165 |
-
+| Test loss | 2.8191 | 1.8165 |
 | ROUGE-1 | 23.64% | 41.27% |
-
 | ROUGE-2 | 6.10% | 17.56% |
-
 | ROUGE-L | 18.80% | 34.08% |
 
+Fine-tuning improved all three reported ROUGE scores and reduced test loss.
 
+**SAMSum validation set**
 
-Fine-tuning improved all reported summarization metrics on SAMSum.
-
-
-
-Validation Results
-
-
-
-| Metric | Fine-Tuned T5 |
-
+| Metric | Fine-tuned T5 |
 |---|---:|
-
-| Validation Loss | 1.7993 |
-
+| Validation loss | 1.7993 |
 | ROUGE-1 | 41.91% |
-
 | ROUGE-2 | 18.78% |
-
 | ROUGE-L | 35.04% |
 
-
-
-AMI Meeting Evaluation
-
-
-
-The summarization model was also evaluated on four AMI meetings.
-
-
+**AMI meeting evaluation**
 
 | Meeting | ROUGE-1 | ROUGE-2 | ROUGE-L |
-
 |---|---:|---:|---:|
-
 | ES2004a | 23.40% | 5.15% | 11.98% |
-
 | ES2004b | 16.97% | 4.16% | 8.90% |
-
 | ES2004c | 18.56% | 5.91% | 9.83% |
-
 | ES2004d | 13.27% | 3.46% | 7.43% |
-
 | Average | 18.05% | 4.67% | 9.54% |
 
+The lower scores on AMI suggest that training on short chat dialogues does not transfer particularly well to long meetings. These are preliminary results from four meetings. ROUGE measures text overlap, not factual correctness.
 
-
-These preliminary results highlight the domain gap between short conversational dialogues and long multi-speaker meetings.
-
-
-
-ROUGE measures lexical overlap and does not independently establish factual accuracy.
-
-
-
---Project Structure
-
-
+Project structure
+-----------------
 
 ```text
-
 Meeting-Intelligence/
-
-│
-
 ├── app.py
-
 ├── README.md
-
 ├── requirements.txt
-
+├── requirements-lock.txt
 ├── .gitignore
-
-│
-
-├── src/
-
-│   ├── youtube\_downloader.py
-
-│   ├── transcription\_pipeline.py
-
-│   ├── diarization\_pipeline.py
-
-│   ├── speaker\_integration.py
-
-│   ├── summarization\_pipeline.py
-
-│   ├── preprocess\_samsum.py
-
-│   ├── analyze\_samsum\_tokens.py
-
-│   ├── verify\_samsum.py
-
-│   ├── extract\_ami\_summaries.py
-
-│   ├── chunk\_ami\_transcripts.py
-
-│   ├── summarize\_ami\_chunks.py
-
-│   └── Additional experimental scripts
-
-│
-
-├── models/                 # Local model files
-
-│   ├── whisper/
-
-│   └── fine\_tuned\_t5/
-
-│
-
-├── data/                   # Local datasets
-
-│   ├── ami/
-
-│   └── samsum/
-
-│
-
-└── outputs/                # Generated results
-
-&#x20;   ├── downloads/
-
-&#x20;   ├── uploads/
-
-&#x20;   ├── transcriptions/
-
-&#x20;   ├── diarization/
-
-&#x20;   ├── speaker\_transcripts/
-
-&#x20;   └── summaries/
-
+├── screenshots/
+└── src/
+    ├── youtube_downloader.py
+    ├── transcription_pipeline.py
+    ├── diarization_pipeline.py
+    ├── speaker_integration.py
+    ├── summarization_pipeline.py
+    ├── preprocess_samsum.py
+    ├── analyze_samsum_tokens.py
+    ├── verify_samsum.py
+    ├── extract_ami_summaries.py
+    ├── chunk_ami_transcripts.py
+    └── summarize_ami_chunks.py
 ```
 
+Additional experimental scripts are included in `src/`. The `data/`, `models/` and `outputs/` directories are kept locally and excluded from Git.
 
+Installation
+------------
 
-Large datasets, model weights, downloaded recordings and generated outputs are excluded from version control.
-
-
-
---Installation
-
-
-
-Clone the Repository
-
-
-
-```bash
-
-git clone https://github.com/shayl0re/Meeting-Intelligence.git
-
-cd Meeting-Intelligence
-
-```
-
-
-
-Create a Virtual Environment
-
-
+The development environment uses Python 3.12 on Windows.
 
 ```powershell
-
+git clone https://github.com/shayl0re/Meeting-Intelligence.git
+cd Meeting-Intelligence
 python -m venv .venv
-
-.\\.venv\\Scripts\\Activate.ps1
-
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
+Additional setup:
 
+- Install FFmpeg and add it to PATH.
+- Install Node.js if needed for YouTube extraction.
+- Accept the required pyannote model access conditions on Hugging Face and authenticate using the Hugging Face CLI.
+- Obtain the fine-tuned T5 checkpoint separately and place it in `models/fine_tuned_t5/`. It is not included in this repository.
 
-Install Dependencies
+Run the application:
 
-
-
-```bash
-
-pip install -r requirements.txt
-
-```
-
-
-
-Additional Setup
-
-
-
-\- Install FFmpeg and add it to PATH.
-
-\- Install Node.js if required for YouTube extraction.
-
-\- Create a Hugging Face account.
-
-\- Accept the required pyannote model access conditions.
-
-\- Authenticate using the Hugging Face CLI.
-
-\- Obtain the fine-tuned T5 model checkpoint separately.
-
-\- Configure local paths in the Python scripts.
-
-
-
-The current development version uses absolute Windows paths under D:\\Meeting-Intelligence. These paths must be updated when running the project from another location.
-
-
-
-Run the Application
-
-
-
-```bash
-
+```powershell
 streamlit run app.py
-
 ```
 
+Open http://localhost:8501 in a browser.
 
+The main application uses project-relative paths, but some experimental scripts still contain development-machine paths. A fresh installation has not yet been verified.
 
-Open:
+Development environment
+-----------------------
 
+AMD Ryzen 7 5700U, approximately 16 GB RAM, integrated AMD Radeon graphics, Windows and Python 3.12. Application inference was tested on CPU without a dedicated NVIDIA GPU.
 
+Limitations and future work
+---------------------------
 
-http://localhost:8501
+- Long recordings take time to process on CPU.
+- Speaker clustering and segment-level alignment can misattribute speech, particularly during overlapping conversations.
+- Transcription errors can affect the generated summary.
+- T5 can omit important details or introduce incorrect information. The final aggregation step may also truncate intermediate summaries.
+- YouTube extraction depends on video accessibility and platform restrictions. Not all upload formats have been verified.
+- Full WER, DER and JER evaluation is pending.
 
+The next areas of development are word-level speaker alignment, meeting-specific fine-tuning, recursive summarization, factual consistency checks and evidence-based extraction of decisions, action items, owners and deadlines. PDF reports and speaker analytics are also planned.
 
+This is a working research prototype, not a replacement for verified meeting minutes. Generated summaries should be checked against the transcript.
 
---Hardware Configuration
+References
+----------
 
+Whisper, pyannote.audio, Google T5, Hugging Face, AMI Meeting Corpus, SAMSum, Streamlit, FFmpeg and yt-dlp.
 
+Author
+------
 
-The application was developed and tested using:
-
-
-
-\- AMD Ryzen 7 5700U processor
-
-\- Approximately 16 GB RAM
-
-\- Integrated AMD Radeon graphics
-
-\- Windows
-
-\- Python 3.12
-
-\- CPU-based model inference
-
-
-
-No dedicated NVIDIA GPU was required for local application inference.
-
-
-
---Current Limitations
-
-
-
-\- CPU-based inference can be slow for long recordings.
-
-\- Speaker diarization may incorrectly merge or split speakers.
-
-\- Segment-level speaker assignment can mislabel overlapping conversations.
-
-\- Whisper transcription errors can affect downstream processing.
-
-\- T5 may omit important information or generate factually incorrect summaries.
-
-\- SAMSum training data differs from formal meeting conversations.
-
-\- Final summary aggregation may truncate intermediate summaries.
-
-\- YouTube downloading depends on video accessibility and platform restrictions.
-
-\- Some scripts currently use machine-specific absolute paths.
-
-\- Full speaker diarization and transcription benchmark evaluation is pending.
-
-
-
-Generated summaries should be reviewed against the original transcript before being used as official meeting minutes.
-
-
-
---Future Enhancements
-
-
-
-\- Source-grounded action-item extraction
-
-\- Automatic decision extraction
-
-\- Action-owner and deadline identification
-
-\- Word-level speaker alignment
-
-\- Improved overlapping-speech handling
-
-\- Recursive hierarchical summarization
-
-\- Meeting-specific summarization fine-tuning
-
-\- Factual consistency verification
-
-\- WER, DER and JER evaluation
-
-\- Downloadable PDF meeting reports
-
-\- Speaker-wise analytics
-
-\- Improved application interface
-
-\- Portable project configuration
-
-
-
---Acknowledgements
-
-
-
-\- OpenAI Whisper
-
-\- pyannote.audio
-
-\- Google T5
-
-\- Hugging Face
-
-\- AMI Meeting Corpus
-
-\- SAMSum Dataset
-
-\- Streamlit
-
-\- FFmpeg
-
-\- yt-dlp
-
-
-
---Author
-
-
-
-\*\*Shivani Ram\*\*
-
-
-
-GitHub: https://github.com/shayl0re
-
-
-
---Project Status
-
-
-
-Working research prototype with successful end-to-end audio transcription, speaker diarization and summarization.
-
-
-
-Further development focuses on factual accuracy, speaker attribution and structured meeting intelligence.
-
-
-
+Shivani Ram — [GitHub](https://github.com/shayl0re)
